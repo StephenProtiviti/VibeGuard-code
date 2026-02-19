@@ -20,7 +20,11 @@ export interface ScanHistoryItem {
 
 export interface ScanApiPayload {
   /** Map of file path -> content (UTF-8). Paths must be relative and validated. */
-  files: Record<string, string>;
+  files?: Record<string, string>;
+  /** If true, fetch and scan the default app (liveness-flash-check.replit.app) instead of files. */
+  useDefaultMock?: boolean;
+  /** Optional URL to fetch and scan (allowlisted). Used when useDefaultMock is true or as override. */
+  defaultMockUrl?: string;
 }
 
 export interface ScanApiResponse {

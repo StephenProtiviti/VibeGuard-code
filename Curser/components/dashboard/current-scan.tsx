@@ -9,7 +9,7 @@ import type { ScanState, AuditReport } from "@/types/audit";
 interface CurrentScanProps {
   state: ScanState;
   report: AuditReport | null;
-  onStartScan: (files: Record<string, string>) => void;
+  onStartScan: (payload: { files?: Record<string, string>; useDefaultMock?: boolean }) => void | Promise<void>;
   onStateChange?: (state: ScanState) => void;
 }
 
@@ -25,16 +25,8 @@ export function CurrentScan({
   const handleMockScan = useCallback(async () => {
     setError(null);
     onStateChange?.("scanning");
-    const mockFiles: Record<string, string> = {
-      "src/index.js": `const API_KEY = "sk_live_12345";
-fetch("https://api.example.com", { headers: { Authorization: "Bearer abc" } });
-try { doStuff(); } catch (e) {}
-require("react-dom-server");`,
-      "server.py": `app.run(host="0.0.0.0");
-cursor.execute("SELECT * FROM users WHERE id = " + user_id);`,
-    };
     try {
-      await onStartScan(mockFiles);
+      await onStartScan({ useDefaultMock: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Scan failed");
       onStateChange?.("idle");
@@ -66,7 +58,7 @@ cursor.execute("SELECT * FROM users WHERE id = " + user_id);`,
           onStateChange?.("idle");
           return;
         }
-        await onStartScan(files);
+        await onStartScan({ files });
       } catch (err) {
         setError(err instanceof Error ? err.message : "Failed to read files");
         onStateChange?.("idle");
@@ -81,7 +73,7 @@ cursor.execute("SELECT * FROM users WHERE id = " + user_id);`,
       <CardHeader>
         <CardTitle>Current Scan</CardTitle>
         <CardDescription>
-          Run a security audit on your codebase. Upload files or use a mock scan.
+          Run a security audit on your codebase. Upload files or run a mock scan against the default app (liveness-flash-check.replit.app).
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">

@@ -5,19 +5,19 @@ import { CurrentScan } from "@/components/dashboard/current-scan";
 import { SecurityScorecard } from "@/components/report/security-scorecard";
 import { SuccessLog } from "@/components/report/success-log";
 import { VulnerabilityDetail } from "@/components/report/vulnerability-detail";
-import type { ScanState, AuditReport } from "@/types/audit";
+import type { ScanState, AuditReport, ScanApiPayload } from "@/types/audit";
 
 export default function ScanPage() {
   const [state, setState] = useState<ScanState>("idle");
   const [report, setReport] = useState<AuditReport | null>(null);
 
-  const onStartScan = useCallback(async (files: Record<string, string>) => {
+  const onStartScan = useCallback(async (payload: ScanApiPayload) => {
     setState("scanning");
     setReport(null);
     const res = await fetch("/api/scan", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ files }),
+      body: JSON.stringify(payload),
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error ?? "Scan failed");
